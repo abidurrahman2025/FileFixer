@@ -35,7 +35,7 @@ class Base(unittest.TestCase):
         return p
 
     def names(self):
-        return sorted(str(p.relative_to(self.tmp)) for p in self.tmp.rglob("*") if p.is_file())
+        return sorted(p.relative_to(self.tmp).as_posix() for p in self.tmp.rglob("*") if p.is_file())
 
     def run_recipe(self, key, **over):
         plan = R[key].plan(defaults(R[key], folder=str(self.tmp), **over))

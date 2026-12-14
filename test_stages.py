@@ -240,7 +240,10 @@ class TestSync(Base):
         plan = self.plan(roots=str(self.a))
         self.assertTrue(any("no other folder" in x for x in plan.report))
         if hasattr(os, "symlink"):
-            os.symlink(self.a / "f.txt", self.b / "link.txt")
+            try:
+                os.symlink(self.a / "f.txt", self.b / "link.txt")
+            except (OSError, NotImplementedError):
+                self.skipTest("symbolic links unavailable (Windows Developer Mode or link privilege required)")
             plan = self.plan(roots=str(self.tmp / "apps"))
             self.assertTrue(any("link" in n for n in plan.notes))
             self.assertFalse(any("link.txt" in a.sentence for a in plan.actions))

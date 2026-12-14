@@ -166,7 +166,9 @@ def boot(argv: list) -> None:
             stdlib.add(real(extra))
     zi = "/usr/share/zoneinfo"
     can_write = [real(work / "output"), real(work / "scratch")]
-    can_read = can_write + [real(work / "input"), real(script)] + sorted(stdlib) + [zi]
+    # In a frozen one-file build, PyInstaller may lazily extract modules by
+    # reading them from the executable after this audit hook is installed.
+    can_read = can_write + [real(work / "input"), real(script), real(sys.executable)] + sorted(stdlib) + [zi]
     devices = {os.devnull, "/dev/urandom", "/dev/random", "/dev/zero", "/etc/localtime"}
     sep = os.sep
 

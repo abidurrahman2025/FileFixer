@@ -154,6 +154,10 @@ class AdvancedWindow:
         self.script_ed.insert("1.0", sandbox.EXAMPLE)
         ttk.Label(f, text="Write or paste a script (for example one an AI assistant wrote for you). FileFixer does not generate scripts "
                           "itself, and it never runs one without your OK.", style="Help.TLabel", wraplength=900).pack(anchor="w")
+        ttk.Label(f, text="Security warning: this is a best-effort guard, not isolation. A malicious script may bypass its restrictions "
+                          "and act with your Windows account's permissions, including reading files or using the network. Windows does "
+                          "not enforce the memory limit. Run only scripts you have reviewed and trust.",
+                  foreground="#a93226", wraplength=900, justify="left").pack(anchor="w", pady=(4, 0))
         inp = ttk.Frame(f)
         inp.pack(fill="x", pady=(6, 2))
         ttk.Button(inp, text="Add input files...", command=self.script_add_inputs).pack(side="left")
@@ -169,9 +173,10 @@ class AdvancedWindow:
         ttk.Label(run, text="Time limit (seconds)").pack(side="left", padx=(14, 4))
         self.timeout_var = tk.StringVar(value="20")
         ttk.Spinbox(run, from_=1, to=600, width=5, textvariable=self.timeout_var).pack(side="left")
-        ttk.Label(run, text="Memory (MB)").pack(side="left", padx=(14, 4))
+        ttk.Label(run, text="Memory (MB; unavailable on Windows)").pack(side="left", padx=(14, 4))
         self.mem_var = tk.StringVar(value="512")
-        ttk.Spinbox(run, from_=64, to=8192, increment=64, width=6, textvariable=self.mem_var).pack(side="left")
+        ttk.Spinbox(run, from_=64, to=8192, increment=64, width=6, textvariable=self.mem_var,
+                    state="disabled" if os.name == "nt" else "normal").pack(side="left")
         self.skip_consent = tk.BooleanVar(value=False)
         ttk.Checkbutton(run, text="Don't ask me again this session", variable=self.skip_consent).pack(side="left", padx=14)
         frame, self.script_out = self.text_box(f, height=6, mono=True)
@@ -232,12 +237,12 @@ class AdvancedWindow:
             files = "\n".join(f"  • {Path(p).name}" for p in self.script_inputs[:8]) or "  (none)"
             if not messagebox.askyesno(
                     "Run this script?",
-                    "The script will run in a restricted area:\n\n"
-                    f"• It can read COPIES of these files:\n{files}\n"
-                    "• It can write only into a temporary output folder\n"
-                    "• No internet, no starting other programs\n"
-                    f"• It stops after {timeout:g} seconds\n\n"
-                    "Your real files are not touched. Only run scripts you understand or trust.\n\nRun it?", parent=self.win):
+                    "FileFixer runs it in a separate process and applies best-effort restrictions. "
+                    "This is not a security boundary: malicious code may bypass restrictions and use "
+                    "the files, network, and permissions available to your Windows account.\n\n"
+                    f"Input copies: {files}\n"
+                    f"Time limit: {timeout:g} seconds. Windows does not enforce the memory limit.\n\n"
+                    "Only run scripts you have reviewed and trust. Continue?", parent=self.win):
                 return
         if self.last_result:
             self.last_result.cleanup()
